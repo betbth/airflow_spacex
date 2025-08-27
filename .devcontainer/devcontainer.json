@@ -1,0 +1,50 @@
+{
+  "name": "Airflow DevContainer",
+  "dockerComposeFile": "../docker-compose.yaml",
+  "service": "airflow-apiserver",
+  "workspaceFolder": "/opt/airflow",
+  "forwardPorts": [
+    8080,  // Airflow webserver
+    5555   // Flower (optional)
+  ],
+  "portsAttributes": {
+    "8080": {
+      "label": "Airflow Web Server",
+      "onAutoForward": "notify"
+    },
+    "5555": {
+      "label": "Flower Monitor",
+      "onAutoForward": "silent"
+    }
+  },
+  // Explicitly enable the flower profile if you want Flower UI
+  "profiles": ["flower"],
+  "shutdownAction": "stopCompose",
+  
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.black-formatter",
+        "ms-python.flake8",
+        "ms-azuretools.vscode-docker"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/home/airflow/.local/bin/python",
+        "python.languageServer": "Pylance",
+        "python.analysis.extraPaths": [
+          "/opt/airflow",
+          "/opt/airflow/dags",
+          "/opt/airflow/plugins",
+          "/home/airflow/.local/lib/python3.10/site-packages"
+        ],
+        "python.analysis.autoSearchPaths": true,
+        "python.analysis.typeCheckingMode": "basic",
+        "python.analysis.indexing": true
+      }
+    }
+  },
+  "postCreateCommand": "pip install --user pylance black flake8 isort mypy python-dotenv",
+  "remoteUser": "airflow"
+}
